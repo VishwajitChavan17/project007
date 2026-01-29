@@ -1,0 +1,194 @@
+:root {
+    --space-bg: #0b0d17;
+    --hud-color: #00f3ff;
+}
+
+body {
+    margin: 0;
+    overflow: hidden;
+    background: var(--space-bg);
+    color: white;
+    font-family: 'Segoe UI', monospace;
+    user-select: none; /* Prevents highlighting text while dragging */
+}
+
+/* --- HUD & UI --- */
+.hud {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 1000;
+}
+
+.hud-top {
+    position: absolute;
+    top: 20px;
+    left: 30px;
+    border-left: 3px solid var(--hud-color);
+    padding-left: 15px;
+}
+
+.hud h1 { margin: 0; font-size: 1.2rem; letter-spacing: 2px; color: var(--hud-color); text-shadow: 0 0 10px var(--hud-color); }
+
+.hud-controls {
+    position: absolute;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%);
+    text-align: center;
+    pointer-events: auto;
+}
+
+.hud-controls button {
+    background: rgba(0, 243, 255, 0.1);
+    border: 1px solid var(--hud-color);
+    color: var(--hud-color);
+    padding: 8px 15px;
+    cursor: pointer;
+    margin: 0 5px;
+    transition: 0.3s;
+    text-transform: uppercase;
+    font-weight: bold;
+}
+
+.hud-controls button:hover { background: var(--hud-color); color: black; }
+
+.instruction { font-size: 0.8rem; opacity: 0.7; margin-top: 10px; }
+
+/* Data Panel */
+.data-panel {
+    position: absolute;
+    top: 50%;
+    right: 50px;
+    width: 250px;
+    background: rgba(11, 13, 23, 0.9);
+    border: 1px solid var(--hud-color);
+    padding: 20px;
+    transform: translateY(-50%);
+    transition: 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    pointer-events: auto;
+}
+
+.data-panel.hidden {
+    opacity: 0;
+    transform: translateY(-50%) translateX(50px);
+    pointer-events: none;
+}
+
+.data-grid div {
+    display: flex;
+    justify-content: space-between;
+    margin: 10px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+    padding-bottom: 5px;
+    font-size: 0.9rem;
+}
+
+/* --- 3D World --- */
+.universe {
+    width: 100vw;
+    height: 100vh;
+    perspective: 2000px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    cursor: grab;
+}
+
+.universe:active { cursor: grabbing; }
+
+.solar-system {
+    position: relative;
+    width: 0;
+    height: 0;
+    transform-style: preserve-3d;
+}
+
+/* Sun */
+.sun {
+    position: absolute;
+    width: 80px;
+    height: 80px;
+    background: radial-gradient(circle at center, #ffd700, #ff8c00);
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    box-shadow: 0 0 60px #ff8c00, 0 0 120px rgba(255, 140, 0, 0.4);
+}
+
+/* Orbit Path */
+.orbit-ring {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    transform-style: preserve-3d;
+    pointer-events: none;
+}
+
+/* Planet Wrapper (Rotates around Sun) */
+.planet-axis {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: 100%;
+    height: 100%;
+    transform-style: preserve-3d;
+    pointer-events: none; /* Let clicks pass */
+}
+
+/* Planet Body */
+.planet {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    cursor: pointer;
+    pointer-events: auto;
+    transition: box-shadow 0.3s;
+}
+
+.planet:hover {
+    box-shadow: 0 0 20px white; /* Highlighting */
+}
+
+/* The Shadow Mask (Creates Day/Night Cycle) */
+.planet-shadow {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    background: radial-gradient(circle at 30% 30%, transparent 40%, rgba(0,0,0,0.9) 80%);
+    z-index: 2;
+}
+
+/* Planet Textures (Simulated via Gradients) */
+.p-mercury { background: radial-gradient(circle at 30% 30%, #a5a5a5, #5e5e5e); }
+.p-venus   { background: radial-gradient(circle at 30% 30%, #e6dbb5, #cfa838); }
+.p-earth   { background: radial-gradient(circle at 30% 30%, #4facfe, #00f2fe); background-size: 200% 200%; }
+.p-mars    { background: radial-gradient(circle at 30% 30%, #ff6b6b, #8a2be2); }
+.p-jupiter { background: linear-gradient(180deg, #d9a7c7, #fffcdc, #d9a7c7); }
+.p-saturn  { background: linear-gradient(45deg, #f3e5f5, #e1bee7); }
+
+/* Rings */
+.rings {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 160%;
+    height: 160%;
+    border: 15px double rgba(255, 255, 255, 0.4);
+    border-radius: 50%;
+    transform: translate(-50%, -50%) rotateX(70deg);
+}
+
+/* Asteroids */
+.asteroid {
+    position: absolute;
+    background: #888;
+    border-radius: 50%;
+    pointer-events: none;
+}

@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Eco-Watch: Global Climate Monitor</title>
+    <style>
+        /* --- 1. CSS VARIABLES (Theming) --- */
+        :root {
+            --bg-color: #050505;
+            --danger: #ff3b3b;
+            --warning: #ff9f43;
+            --safe: #00d2d3;
+            --text-main: #e0e0e0;
+            --glass: rgba(20, 30, 40, 0.7);
+            --border: rgba(255, 255, 255, 0.1);
+        }
+
+        /* --- 2. RESET & BASE --- */
+        body {
+            margin: 0;
+            height: 100vh;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            font-family: 'Segoe UI', 'Roboto', Helvetica, Arial, sans-serif;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* --- 3. BACKGROUND EFFECTS (Pure CSS Space) --- */
+        .stars {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: radial-gradient(white 1px, transparent 1px);
+            background-size: 50px 50px;
+            opacity: 0.1;
+            z-index: -2;
+        }
+
+        .nebula {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: radial-gradient(circle at 80% 20%, rgba(0, 210, 211, 0.1), transparent 40%),
+                        radial-gradient(circle at 20% 80%, rgba(255, 59, 59, 0.1), transparent 40%);
+            z-index: -1;
+            animation: breathe 10s ease-in-out infinite;
+        }
+
+        /* --- 4. THE 3D GLOBE (CSS Sphere) --- */
+        .scene {
+            width: 500px;
+            height: 500px;
+            perspective: 1000px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 10;
+        }
+
+        .globe-container {
+            width: 350px;
+            height: 350px;
+            position: relative;
+            transform-style: preserve-3d;
+            border-radius: 50%;
+            box-shadow: 0 0 80px rgba(0, 210, 211, 0.15);
+            /* Tilt the earth slightly */
+            transform: rotateZ(10deg); 
+        }
+
+        .globe {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            /* EARTH TEXTURE */
+            background: url('https://upload.wikimedia.org/wikipedia/commons/thumb/c/c4/Earth_levels_grid_texture.jpg/1024px-Earth_levels_grid_texture.jpg');
+            background-size: 200% 100%; /* Important for rotation */
+            position: relative;
+            
+            /* Lighting Effects using Box Shadow (Day/Night cycle simulation) */
+            box-shadow: inset 60px 0 60px rgba(0,0,0,0.9), /* Shadow Side */
+                        inset -20px 0 40px rgba(255,255,255,0.1); /* Sun Side */
+            
+            animation: spinEarth 40s linear infinite;
+        }
+
+        /* Atmosphere Glow */
+        .globe::after {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            border-radius: 50%;
+            box-shadow: 0 0 40px rgba(79, 172, 254, 0.3);
+            z-index: 2;
+            pointer-events: none;
+        }
+
+        /* --- 5. HOTSPOTS (Interactive CSS Markers) --- */
+        .hotspot {
+            position: absolute;
+            top: 50%; left: 50%;
+            width: 16px; height: 16px;
+            background: var(--danger);
+            border-radius: 50%;
+            cursor: pointer;
+            z-index: 5;
+            transition: transform 0.3s;
+        }
+
+        /* The Pulse Effect (CSS Keyframes) */
+        .hotspot::before {
+            content: '';
+            position: absolute;
+            top: -50%; left: -50%;
+            width: 200%; height: 200%;
+            border: 1px solid var(--danger);
+            border-radius: 50%;
+            opacity: 0;
+            animation: pulse 2s infinite;
+        }
+
+        .hotspot:hover {
+            transform: scale(1.5);
+            background: white;
+            box-shadow: 0 0 20px var(--danger);
+        }
+
+        /* --- 6. UI OVERLAY (Glassmorphism) --- */
+        .hud-overlay {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 40px;
+            box-sizing: border-box;
+        }
+
+        .logo {
+            font-size: 2rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 4px;
+            border-left: 5px solid var(--danger);
+            padding-left: 20px;
+            text-shadow: 0 0 10px rgba(255,255,255,0.3);
+        }
+        .logo span { color: var(--danger); }
+
+        .stats-bar {
+            display: flex;
+            gap: 50px;
+        }
+
+        .stat {
+            background: var(--glass);
+            backdrop-filter: blur(10px);
+            padding: 15px 25px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+        }
+
+        .stat h3 { margin: 0; font-size: 1.5rem; color: var(--warning); }
+        .stat p { margin: 0; font-size: 0.8rem; text-transform: uppercase; opacity: 0.7; }
+
+        /* --- 7. INFO SIDEBAR (Hidden by default) --- */
+        .sidebar {
+            position: absolute;
+            top: 0; right: 0;
+            width: 400px;
+            height: 100%;
+            background: rgba(10, 10, 10, 0.95);
+            border-left: 1px solid var(--danger);
+            transform: translateX(100%); /* Hidden */
+            transition: transform 0.5s cubic-bezier(0.77, 0, 0.175, 1);
+            padding: 50px;
+            box-sizing: border-box;
+            pointer-events: auto;
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .sidebar.active {
+            transform: translateX(0); /* Visible */
+            box-shadow: -50px 0 100px rgba(0,0,0,0.8);
+        }
+
+        .sidebar h2 { color: var(--danger); font-size: 2.5rem; margin-bottom: 10px; line-height: 1; }
+        .sidebar h4 { color: var(--text-main); opacity: 0.5; margin-top: 0; text-transform: uppercase; letter-spacing: 2px; }
+        .sidebar p { line-height: 1.8; color: #bbb; margin-top: 30px; font-size: 1.1rem; }
+        
+        .cta-btn {
+            margin-top: 40px;
+            padding: 15px 30px;
+            background: var(--danger);
+            color: white;
+            border: none;
+            font-weight: bold;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: 0.3s;
+            letter-spacing: 1px;
+        }
+        .cta-btn:hover { background: white; color: black; }
+
+        .close-btn {
+            position: absolute; top: 30px; left: 30px;
+            background: transparent; border: 1px solid rgba(255,255,255,0.2);
+            color: white; padding: 10px; cursor: pointer;
+        }
+
+        /* --- 8. CRT SCANLINE EFFECT (Pure CSS Overlay) --- */
+        /* This makes it look like a monitor screen */
+        .scanlines {
+            position: absolute;
+            top: 0; left: 0; width: 100vw; height: 100vh;
+            background: linear-gradient(
+                to bottom,
+                rgba(255,255,255,0),
+                rgba(255,255,255,0) 50%,
+                rgba(0,0,0,0.1) 50%,
+                rgba(0,0,0,0.1)
+            );
+            background-size: 100% 4px;
+            pointer-events: none;
+            z-index: 999;
+        }
+
+        /* --- ANIMATIONS --- */
+        @keyframes spinEarth {
+            from { background-position: 0 0; }
+            to { background-position: 200% 0; }
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(0.5); opacity: 1; }
+            100% { transform: scale(2.5); opacity: 0; }
+        }
+
+        @keyframes breathe {
+            0%, 100% { opacity: 0.5; }
+            50% { opacity: 0.8; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="stars"></div>
+    <div class="nebula"></div>
+    <div class="scanlines"></div> <div class="hud-overlay">
+        <div class="logo">Eco<span>Watch</span></div>
+        <div class="stats-bar">
+            <div class="stat">
+                <h3>+1.1°C</h3>
+                <p>Global Warming</p>
+            </div>
+            <div class="stat">
+                <h3>419 PPM</h3>
+                <p>CO2 Levels</p>
+            </div>
+            <div class="stat">
+                <h3 style="color:var(--safe)">30%</h3>
+                <p>Renewable Usage</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="scene">
+        <div class="globe-container">
+            <div class="globe" id="globe">
+                </div>
+        </div>
+    </div>
+
+    <aside class="sidebar" id="infoPanel">
+        <button class="close-btn" onclick="closeSidebar()">← Back to Monitor</button>
+        <h4 id="panel-loc">Location</h4>
+        <h2 id="panel-title">Crisis Title</h2>
+        <p id="panel-desc">Description of the event goes here...</p>
+        <button class="cta-btn">View Impact Report</button>
+    </aside>
+
+    <script>
+        // --- DATA ---
+        // Coordinates (lat/lon) are approximated for the CSS map projection
+        const crisisPoints = [
+            { id: 1, title: "Amazon Fires", loc: "Brazil", lat: 10, lon: 35, desc: "Massive deforestation is pushing the Amazon biome toward an irreversible tipping point, turning it from a carbon sink into a carbon source." },
+            { id: 2, title: "Ice Shelf Collapse", loc: "Antarctica", lat: 80, lon: 100, desc: "Rapidly warming waters are destabilizing the Thwaites Glacier, often called the 'Doomsday Glacier,' which could raise sea levels dramatically." },
+            { id: 3, title: "Extreme Drought", loc: "East Africa", lat: 15, lon: 330, desc: "Consecutive failed rainy seasons have caused the worst drought in 40 years, threatening millions with food insecurity." },
+            { id: 4, title: "Urban Smog", loc: "Southeast Asia", lat: -10, lon: 260, desc: "Rapid industrialization and coal reliance are creating hazardous air quality levels in major metropolitan areas." },
+            { id: 5, title: "Heat Dome", loc: "North America", lat: -25, lon: 160, desc: "Record-breaking temperatures are stressing power grids and causing severe health risks in regions unaccustomed to extreme heat." }
+        ];
+
+        const globe = document.getElementById('globe');
+        const panel = document.getElementById('infoPanel');
+        
+        // --- 1. RENDER MARKERS ---
+        // Note: Because we use a CSS background animation for the globe spin,
+        // we must animate the markers via JS to match the texture speed.
+        
+        crisisPoints.forEach(pt => {
+            const marker = document.createElement('div');
+            marker.className = 'hotspot';
+            marker.dataset.startLon = pt.lon; // Store initial longitude
+            marker.style.top = `${50 + pt.lat}%`; // Approximate latitude mapping
+            
+            // Interaction
+            marker.onclick = () => openSidebar(pt);
+            
+            globe.appendChild(marker);
+        });
+
+        // --- 2. SYNC ANIMATION ---
+        let currentScroll = 0;
+        const speed = 0.05; // Must match the visual feel of the CSS animation
+
+        function animateSystem() {
+            currentScroll += speed;
+            const markers = document.querySelectorAll('.hotspot');
+
+            markers.forEach(m => {
+                let start = parseFloat(m.dataset.startLon);
+                // Math to wrap markers around the 0-200% width of the background texture
+                let pos = (start - currentScroll) % 200;
+                
+                if(pos < 0) pos += 200; // Handle wrapping
+
+                // Visibility logic (hide when behind the globe)
+                // Visible range is roughly 10% to 90% of the div width
+                if(pos > 90 || pos < 10) {
+                    m.style.opacity = 0;
+                    m.style.pointerEvents = 'none';
+                } else {
+                    m.style.opacity = 1;
+                    m.style.pointerEvents = 'auto';
+                }
+                
+                m.style.left = `${pos}%`;
+            });
+
+            requestAnimationFrame(animateSystem);
+        }
+
+        animateSystem();
+
+        // --- 3. UI LOGIC ---
+        function openSidebar(data) {
+            // Populate Data
+            document.getElementById('panel-title').innerText = data.title;
+            document.getElementById('panel-loc').innerText = data.loc;
+            document.getElementById('panel-desc').innerText = data.desc;
+            
+            // Show Panel
+            panel.classList.add('active');
+            
+            // Pause the Earth visuals for effect (Optional)
+            globe.style.animationPlayState = 'paused';
+        }
+
+        function closeSidebar() {
+            panel.classList.remove('active');
+            globe.style.animationPlayState = 'running';
+        }
+    </script>
+</body>
+</html>
